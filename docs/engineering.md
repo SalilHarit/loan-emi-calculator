@@ -26,7 +26,7 @@ The hiring brief asks for three fields, validation, monthly EMI and total intere
 | EMI-02 | If an input is missing, malformed or outside its supported range, then the calculator shall identify the invalid field and withhold the estimate until the inputs are valid. | [Validation tests](../src/domain/validation.test.ts), [component tests](../src/components/EmiCalculator/EmiCalculator.test.tsx) |
 | EMI-03 | While the annual rate is zero and all inputs are valid, the calculator shall show zero total interest and a monthly payment equal to the principal divided by the number of payments. | [Zero-rate calculation test](../src/domain/emi.test.ts) |
 | EMI-04 | When the user changes the tenure unit for a valid loan, the calculator shall preserve the number of monthly payments. | [Component tests](../src/components/EmiCalculator/EmiCalculator.test.tsx) |
-| EMI-05 | When the user selects Reset calculator, the calculator shall restore ₹5,00,000, 8.5% annual interest and five years. | [Reset component test](../src/components/EmiCalculator/EmiCalculator.test.tsx) |
+| EMI-05 | When the user selects Reset calculator, the calculator shall restore ₹5,00,000, 8.5% annual interest and five years on every press. | [Reset component test](../src/components/EmiCalculator/EmiCalculator.test.tsx) |
 | EMI-06 | While the calculator displays a valid estimate, it shall display total interest as a percentage of total repayment. | [Comparison component test](../src/components/EmiCalculator/EmiCalculator.test.tsx) |
 | EMI-07 | While the annual interest rate is positive and the entered tenure is at least 13 months, the calculator shall compare the entered term with a term 12 months shorter and display the signed changes in monthly EMI and total interest. | [Comparison component test](../src/components/EmiCalculator/EmiCalculator.test.tsx) |
 | EMI-08 | While two valid loans are entered in comparison mode, the calculator shall display their EMI, total interest and total repayment side by side and identify the lower monthly EMI and lower total interest. | [Two-loan component test](../src/components/EmiCalculator/EmiCalculator.test.tsx) |
@@ -69,6 +69,11 @@ Run a short moderated usability check. Compare the live calculator with a baseli
 Ask the participant to compare the entered term with a term one year shorter at the same amount and rate. Ask which term has the lower monthly EMI and which has the lower total interest. Begin timing after reading the task. Stop timing after both answers. Record correctness for each answer and elapsed seconds without collecting loan details from participants.
 
 Report the fraction of participants who got both answers correct and the median time among correct responses for each version. Include the sample size and common errors. The automated tests verify displayed figures and comparison eligibility. Participant results are pending.
+
+## Reliability and repeatability
+
+- The [domain tests](../src/domain/emi.test.ts) verify that the same loan produces the same estimate without mutating the input. They check finite results at supported limits, reconcile totals, and independently walk the reference loan's monthly balance to zero.
+- The [component tests](../src/components/EmiCalculator/EmiCalculator.test.tsx) repeat **Reset calculator** and **Copy Loan A**. The second press produces the same fields and estimates as the first. Editing a copied offer leaves the source offer intact.
 
 ## Acceptance and release
 

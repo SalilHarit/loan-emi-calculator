@@ -142,3 +142,56 @@ it('switches directly to the comparison with reduced motion enabled', async () =
     vi.unstubAllGlobals()
   }
 })
+
+it('keeps the default fields and estimate when reset is applied twice', async () => {
+  const user = userEvent.setup()
+  render(<EmiCalculator />)
+  const amount = screen.getByRole('textbox', { name: 'Loan amount' })
+  const rate = screen.getByRole('textbox', { name: 'Annual interest rate' })
+  const tenure = screen.getByRole('textbox', { name: 'Loan tenure' })
+  const unit = screen.getByRole('combobox', { name: 'Tenure unit' })
+  const reset = screen.getByRole('button', { name: 'Reset calculator' })
+
+  await user.clear(amount)
+  await user.type(amount, '100000')
+  await user.clear(rate)
+  await user.selectOptions(unit, 'months')
+  await user.clear(tenure)
+  await user.type(tenure, '24')
+  expect(screen.getByRole('status')).toHaveTextContent('Estimate unavailable')
+
+  for (let press = 0; press < 2; press += 1) {
+    await user.click(reset)
+    expect(amount).toHaveValue('5,00,000')
+    expect(rate).toHaveValue('8.5')
+    expect(tenure).toHaveValue('5')
+    expect(unit).toHaveValue('years')
+    expect(screen.getByRole('status')).toHaveTextContent('₹10,258.27')
+    expect(screen.getByText('₹6,15,495.94')).toBeInTheDocument()
+  }
+})
+
+it('keeps the copied loan unchanged when Copy Loan A is applied twice', async () => {
+  const user = userEvent.setup()
+  render(<EmiCalculator />)
+  await user.click(screen.getByRole('button', { name: 'Compare two loans' }))
+  const loanA = within(screen.getByRole('region', { name: 'Loan A details' }))
+  const loanB = within(screen.getByRole('region', { name: 'Loan B details' }))
+  const rateA = loanA.getByRole('textbox', { name: 'Annual interest rate' })
+  const rateB = loanB.getByRole('textbox', { name: 'Annual interest rate' })
+  const table = screen.getByRole('table')
+
+  await user.clear(rateA)
+  await user.type(rateA, '0')
+  expect(rateB).toHaveValue('8.5')
+
+  for (let press = 0; press < 2; press += 1) {
+    await user.click(loanB.getByRole('button', { name: 'Copy Loan A' }))
+    expect(rateB).toHaveValue('0')
+    expect(within(table).getByRole('row', { name: /Monthly EMI ₹8,333.33 ₹8,333.33/ })).toBeInTheDocument()
+  }
+
+  await user.clear(rateB)
+  await user.type(rateB, '5')
+  expect(rateA).toHaveValue('0')
+})
